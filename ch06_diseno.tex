@@ -1,7 +1,7 @@
 \chapter{Diseño del Sistema}
 \label{ch:diseno}
 
-Primero se expone la metodología de desarrollo que guía el trabajo (\cref{sec:metodologia_desarrollo}); a continuación se formalizan los requerimientos que el sistema debe satisfacer (\cref{sec:requerimientos}) y se describe el modelo de sistema NTN--LEO con sus parámetros físicos y geométricos (\cref{sec:modelo_sistema}). Luego se presentan los esquemas objeto de estudio (\cref{sec:vision}) y la arquitectura general del proceso de simulación que los articula (\cref{sec:arquitectura}). Por último, se desarrolla en detalle cada uno de los esquemas propuestos, junto con los componentes auxiliares de agrupamiento por tiempo de llegada, grafo de factores SCMA, multiplexación T-SCMA y lógica de resolución de MSG3. El capítulo cierra con el plan de evaluación del diseño (\cref{sec:metodologia}).
+Primero se expone la metodología de desarrollo que guía el trabajo (\cref{sec:metodologia_desarrollo}); a continuación se formalizan los requerimientos que el sistema debe satisfacer (\cref{sec:requerimientos}) y se describe el modelo de sistema NTN--LEO con sus parámetros físicos y geométricos (\cref{sec:modelo_sistema}). Luego se presentan los esquemas objeto de estudio (\cref{sec:vision}) y la arquitectura general del proceso de simulación que los articula (\cref{sec:arquitectura}). Por último, se desarrolla en detalle cada uno de los esquemas propuestos, junto con los componentes auxiliares de agrupamiento por tiempo de llegada, grafo de factores SCMA utilizado para representar las conexiones entre usuarios y recursos de transmisión, multiplexación T-SCMA y lógica de resolución de MSG3. El capítulo cierra con el plan de evaluación del diseño (\cref{sec:metodologia}).
 
 \section{Metodología de desarrollo}
 \label{sec:metodologia_desarrollo}
@@ -149,7 +149,7 @@ La potencia recibida por cada UE activo dentro del cono de cobertura se modela c
   P_{\text{RX}} = P_{\text{TX}} - L_{\text{atm}} - L_{\text{FSPL}} - L_{\text{margin}}.
   \label{eq:link_budget}
 \end{equation}
-Las pérdidas atmosféricas ($L_{\mathrm{atm}}$) y el margen de implementación ($L_{\mathrm{margin}}$) se consideran constantes durante toda la simulación. La pérdida por propagación en espacio libre (FSPL), representada por $L_{\mathrm{FSPL}}$, se calcula a partir de la frecuencia portadora y de la altura media de la órbita del satélite. La \cref{tab:impl_flags} presenta los valores de los parámetros utilizados para el cálculo de estas pérdidas y para la configuración del modelo de propagación. Los UEs cuya elevación sea inferior a $\alpha_{\min}$ se consideran fuera de cobertura.
+$L_{\mathrm{atm}}$ y $L_{\mathrm{margin}}$ se consideran constantes durante toda la simulación. La pérdida por propagación en espacio libre (FSPL), representada por $L_{\mathrm{FSPL}}$, se calcula a partir de la frecuencia portadora y de la altura media de la órbita del satélite. La \cref{tab:impl_flags} presenta los valores de los parámetros utilizados para el cálculo de estas pérdidas y para la configuración del modelo de propagación. Los UEs cuya elevación sea inferior a $\alpha_{\min}$ se consideran fuera de cobertura.
 
 \paragraph{Asunción de propagación en línea de vista.} El modelo asume canal de propagación en línea de vista entre cada UE en cobertura y el satélite, con pérdidas constantes ($L_{\text{atm}}$, $L_{\text{FSPL}}$, $L_{\text{margin}}$) y un criterio de cobertura de tipo todo o nada donde el UE está dentro o fuera de servicio según el ángulo de elevación mínimo. Esta abstracción es consistente con el nivel de detalle propio de un análisis de acceso aleatorio a nivel de sistema, donde el foco no es la caracterización fina del enlace sino el desempeño agregado del procedimiento de acceso bajo carga creciente. Los efectos de propagación más realistas identificados en los Aspectos no modelados se reservan como extensiones de trabajo futuro.
 
@@ -304,7 +304,7 @@ Con esta parametrización, la lógica del eNB se resume en la \cref{tab:collisio
 \centering
 \caption{Lógica del eNB en SARA según la salida del detector de colisiones.}
 \label{tab:collision_detector_logic}
-\begin{tabular}{|c|c|c|p{8cm}|}
+\begin{tabular}{|c|c|c|p{6.5cm}|}
 \hline
 \textbf{Realidad} & \textbf{Decisión del detector} & \textbf{Resultado} & \textbf{Acción del eNB} \\
 \hline
@@ -319,7 +319,7 @@ No colisión & No colisión & VN & Emite 1 RAR (flujo Legacy estándar). \\
 \end{tabular}
 \end{table}
 
-Con este planteamiento, las dos probabilidades del detector se incorporan como parámetros de entrada en las campañas de simulación. De esta forma es posible responder una pregunta que la versión original de SARA deja abierta: ¿cuánto disminuye la capacidad del canal cuando la $P_{\mathrm{det}}$, se reduce, por ejemplo, del $97.5\,\%$ al $90\,\%$, o cuando la $P_{\mathrm{fa}}$, aumenta desde $0.001$ hasta $0.01$? La hipótesis planteada es que SARA tolera adecuadamente tasas moderadas de falsos negativos, debido a que los UEs que entran en el mecanismo \textit{fallback} pueden recuperar el acceso mediante un nuevo intento. En contraste, un incremento en la tasa de falsas alarmas degrada la eficiencia del canal de respuesta y, si alcanza valores suficientemente altos, termina reduciendo la capacidad efectiva del sistema.
+Con este planteamiento, las dos probabilidades del detector se incorporan como parámetros de entrada en las campañas de simulación. De esta forma es posible responder una pregunta que la versión original de SARA deja abierta: ¿cuánto disminuye la capacidad del canal cuando la $P_{\mathrm{det}}$, se reduce, por ejemplo, del $97.5\,\%$ al $90\,\%$, o cuando la $P_{\mathrm{fa}}$, aumenta desde $0.001$ hasta $0.01$?. La hipótesis planteada es que SARA tolera adecuadamente tasas moderadas de falsos negativos, debido a que los UEs que entran en el mecanismo \textit{fallback} pueden recuperar el acceso mediante un nuevo intento. En contraste, un incremento en la tasa de falsas alarmas degrada la eficiencia del canal de respuesta y, si alcanza valores suficientemente altos, termina reduciendo la capacidad efectiva del sistema.
 
 
 
@@ -362,7 +362,7 @@ Cada UE decodifica MSG4, identifica su IMSI en el payload, adopta el C-RNTI asig
 \subsection{Agrupamiento por tiempo de llegada}
 \label{sec:toa}
 
-El agrupamiento por tiempo de llegada es la principal diferencia entre \textbf{CRACS-T} y CRACS-R, ya que permite asignar los \textit{codebooks} SCMA de forma determinista. Como se muestra en la \cref{fig:toa}, el eNB estima el tiempo de llegada de los preámbulos a partir de la distancia diferencial ($\Delta d$) de cada UE al satélite. Los UEs cuyos tiempos de llegada son similares se agrupan en un mismo clúster, mientras que aquellos cuya diferencia supera el umbral $\Delta d_{\min}$ se asignan a clústeres diferentes. Una vez definidos los clústeres, el eNB envía una respuesta RAR para cada uno, asignando un TC-RNTI compartido y un \textit{codebook} SCMA específico. Durante MSG3, los UEs de un mismo clúster transmiten utilizando el \textit{codebook} asignado a ese clúster y se distinguen mediante diferentes secuencias DMRS.
+El agrupamiento por tiempo de llegada constituye la principal diferencia entre \textbf{CRACS-T} y CRACS-R, ya que permite asignar los \textit{codebooks} SCMA de forma determinista. Como se muestra en la \cref{fig:toa}, el eNB estima el tiempo de llegada de los preámbulos a partir de la distancia diferencial ($\Delta d$) de cada UE al satélite y agrupa en un mismo clúster a aquellos UEs cuyos tiempos de llegada son similares, mientras que los que presentan una diferencia superior al umbral $\Delta d_{\min}$ se asignan a clústeres distintos. Con base en estos clústeres, el eNB genera una respuesta RAR para cada uno, asignando un TC-RNTI compartido y un \textit{codebook} SCMA específico; posteriormente, durante MSG3, los UEs pertenecientes al mismo clúster transmiten utilizando dicho \textit{codebook} y se diferencian mediante secuencias DMRS distintas. De esta manera, CRACS-T reduce la probabilidad de que múltiples UEs compartan la misma capa SCMA durante MSG3, a diferencia de CRACS-R, donde los \textit{codebooks} se seleccionan de forma aleatoria y no existe el proceso de agrupamiento por tiempo de llegada.
 
 \begin{figure}[H]
   \centering
@@ -385,7 +385,6 @@ Las principales decisiones de diseño son:
 
 \end{description}
 
-Este mecanismo es exclusivo de \textbf{CRACS-T}. Al asignar los \textit{codebooks} a partir de los clústeres formados por el tiempo de llegada, reduce la probabilidad de que varios UEs compartan la misma capa SCMA durante MSG3. En \textbf{CRACS-R} este proceso no existe, ya que los \textit{codebooks} se seleccionan de forma aleatoria.
 \subsection{Lógica de resolución de MSG3}
 \label{sec:resolucion}
 
